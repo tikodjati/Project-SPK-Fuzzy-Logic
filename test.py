@@ -8,19 +8,19 @@ import numpy as np
 
 def mu_customer_sedikit(customers):
     # (500 - customers) / 450, clipped 0..1
-    return max(0.0, min(1.0, (500 - customers) / 450.0))
+    return round(max(0.0, min(1.0, (500 - customers) / 450.0)),2)
 
 def mu_customer_banyak(customers):
     # (customers - 50) / 450, clipped 0..1
-    return max(0.0, min(1.0, (customers - 50) / 450.0))
+    return round(max(0.0, min(1.0, (customers - 50) / 450.0)),2)
 
 def mu_workload_rendah(workload):
     # (10 - workload) / 9, clipped 0..1
-    return max(0.0, min(1.0, (10 - workload) / 9.0))
+    return round(max(0.0, min(1.0, (10 - workload) / 9.0)),2)
 
 def mu_workload_tinggi(workload):
     # (workload - 1) / 9, clipped 0..1
-    return max(0.0, min(1.0, (workload - 1) / 9.0))
+    return round(max(0.0, min(1.0, (workload - 1) / 9.0)),2)
 
 # Output inverses for Tsukamoto (range staff 3..20)
 def z_from_banyak(alpha):
@@ -29,12 +29,17 @@ def z_from_banyak(alpha):
 def z_from_sedikit(alpha):
     return 20 - 17 * alpha
 
+def safe(val):
+    return f"{val:.4f}" if val is not None else "-"
+
 def tsukamoto_staff(customers, workload, verbose=True):
     # compute input membership values
     mu_c_sedikit = mu_customer_sedikit(customers)
     mu_c_banyak = mu_customer_banyak(customers)
     mu_w_rendah = mu_workload_rendah(workload)
     mu_w_tinggi = mu_workload_tinggi(workload)
+
+    
 
     # rules (4 rules used)
     alpha1 = round(min(mu_c_banyak, mu_w_tinggi), 2)  # banyak & tinggi -> banyak
@@ -66,10 +71,12 @@ def tsukamoto_staff(customers, workload, verbose=True):
         output_str += f"  mu_workload_tinggi  = {mu_w_tinggi:.4f}\n"
 
         output_str += "\nRule activations and z_i (Tsukamoto inverse):\n"
-        output_str += f"  Rule1 (banyak & tinggi) -> alpha1 = {alpha1:.4f}, z1 = {z1:.4f}\n"
-        output_str += f"  Rule2 (banyak & rendah) -> alpha2 = {alpha2:.4f}, z2 = {z2:.4f}\n"
-        output_str += f"  Rule3 (sedikit & tinggi) -> alpha3 = {alpha3:.4f}, z3 = {z3:.4f}\n"
-        output_str += f"  Rule4 (sedikit & rendah) -> alpha4 = {alpha4:.4f}, z4 = {z4:.4f}\n"
+        output_str += f"  Rule1 (banyak & tinggi) -> alpha1 = {alpha1:.4f}, z1 = {safe(z1)}\n"
+        output_str += f"  Rule2 (banyak & rendah) -> alpha2 = {alpha2:.4f}, z2 = {safe(z2)}\n"
+        output_str += f"  Rule3 (sedikit & tinggi) -> alpha3 = {alpha3:.4f}, z3 = {safe(z3)}\n"
+        output_str += f"  Rule4 (sedikit & rendah) -> alpha4 = {alpha4:.4f}, z4 = {safe(z4)}\n"
+
+
 
         output_str += "\nDefuzzification (weighted average):\n"
         output_str += f"  Numerator = {numerator:.4f}\n"
@@ -122,11 +129,11 @@ class TsukamotoApp:
         self.root.geometry("600x500")
         
         # Labels and Entries
-        tk.Label(root, text="Masukkan Customers (0-1000):").pack(pady=5)
+        tk.Label(root, text="Masukkan Customers (50-500):").pack(pady=5)
         self.customers_entry = tk.Entry(root)
         self.customers_entry.pack(pady=5)
         
-        tk.Label(root, text="Masukkan Workload (0-10):").pack(pady=5)
+        tk.Label(root, text="Masukkan Workload (1-10):").pack(pady=5)
         self.workload_entry = tk.Entry(root)
         self.workload_entry.pack(pady=5)
         
@@ -143,10 +150,10 @@ class TsukamotoApp:
         try:
             customers = int(self.customers_entry.get())
             workload = int(self.workload_entry.get())
-            if not (0 <= customers <= 1000):
-                raise ValueError("Customers must be between 0 and 1000")
-            if not (0 <= workload <= 10):
-                raise ValueError("Workload must be between 0 and 10")
+            if not (50 <= customers <= 500):
+                raise ValueError("Customers must be between 50 and 500")
+            if not (1 <= workload <= 10):
+                raise ValueError("Workload must be between 1 and 10")
             
             z_crisp, rounded, output_str = tsukamoto_staff(customers, workload, verbose=True)
             self.output_text.delete(1.0, tk.END)
@@ -158,10 +165,10 @@ class TsukamotoApp:
         try:
             customers = int(self.customers_entry.get())
             workload = int(self.workload_entry.get())
-            if not (0 <= customers <= 1000):
-                raise ValueError("Customers must be between 0 and 1000")
-            if not (0 <= workload <= 10):
-                raise ValueError("Workload must be between 0 and 10")
+            if not (50 <= customers <= 500):
+                raise ValueError("Customers must be between 50 and 500")
+            if not (1 <= workload <= 10):
+                raise ValueError("Workload must be between 1 and 10")
             plot_memberships(customers, workload)
         except ValueError as e:
             messagebox.showerror("Input Error", str(e))
