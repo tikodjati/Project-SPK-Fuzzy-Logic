@@ -32,16 +32,16 @@ def tsukamoto_staff(customers, workload, verbose=True):
     mu_w_tinggi = mu_workload_tinggi(workload)
 
     # rules (4 rules used)
-    alpha1 = min(mu_c_banyak, mu_w_tinggi)  # banyak & tinggi -> banyak
+    alpha1 = round(min(mu_c_banyak, mu_w_tinggi),2)  # banyak & tinggi -> banyak
     z1 = z_from_banyak(alpha1) if alpha1 > 0 else None
 
-    alpha2 = min(mu_c_banyak, mu_w_rendah)  # banyak & rendah -> banyak
+    alpha2 = round(min(mu_c_banyak, mu_w_rendah),2)  # banyak & rendah -> banyak
     z2 = z_from_banyak(alpha2) if alpha2 > 0 else None
 
-    alpha3 = min(mu_c_sedikit, mu_w_tinggi)  # sedikit & tinggi -> banyak
+    alpha3 = round(min(mu_c_sedikit, mu_w_tinggi),2)  # sedikit & tinggi -> banyak
     z3 = z_from_banyak(alpha3) if alpha3 > 0 else None
 
-    alpha4 = min(mu_c_sedikit, mu_w_rendah)  # sedikit & rendah -> sedikit
+    alpha4 = round(min(mu_c_sedikit, mu_w_rendah),2)  # sedikit & rendah -> sedikit
     z4 = z_from_sedikit(alpha4) if alpha4 > 0 else None
 
     alphas = [alpha1, alpha2, alpha3, alpha4]
